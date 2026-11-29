@@ -20,7 +20,6 @@ const SetHeading = styled('p', {
 
 interface ReadingsSectionProps {
   readingSets: IReadingsList[];
-  hasBothRclTracks: boolean;
   audioTranslation: string,
   readingTranslation: string,
   setAudioTranslation(translation: string): void,
@@ -29,7 +28,6 @@ interface ReadingsSectionProps {
 
 const ReadingsSection = ({
   readingSets,
-  hasBothRclTracks,
   audioTranslation,
   readingTranslation,
   setAudioTranslation,
@@ -42,7 +40,7 @@ const ReadingsSection = ({
       <ReadingsListWrapper>
         {readingSets.map((readingSet) => (
           <div key={readingSet.readingSetTab}>
-            {showHeadings ? <SetHeading>{getSetHeading(readingSet.readingSetSubtitle, hasBothRclTracks)}</SetHeading> : null}
+            {showHeadings ? <SetHeading>{getSetHeading(readingSet.readingSetSubtitle)}</SetHeading> : null}
             <ReadingsList
               readingsList={readingSet}
               readingTranslation={readingTranslation}

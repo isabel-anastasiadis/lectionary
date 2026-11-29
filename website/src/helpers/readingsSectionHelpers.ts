@@ -80,18 +80,8 @@ function getReadingSetsToDisplay(readingSets: IReadingsList[], theme: Theme): IR
 // Title for a set of readings, shown above its readings (or under the date when it's the only set).
 // "Revised Common Lectionary (Related)" → "Revised common lectionary · Related"
 // "Evening Prayers (Eve of St Mark)" → "Evening prayers · Eve of St Mark"
-// Related / Continuous only mean something when the day has both, so otherwise they're dropped.
-function getSetHeading(subtitle: string, hasBothRclTracks: boolean): string {
-  const withoutTrack = hasBothRclTracks
-    ? subtitle
-    : subtitle.replace(/ \((Related|Continuous)\)$/, "");
-  return toSentenceCase(withoutTrack.replace(/^(.+?) \((.+)\)$/, "$1 · $2"));
-}
-
-// Whether the day offers both the Related and Continuous RCL readings
-function hasBothRclTracks(readingSets: IReadingsList[]): boolean {
-  const tabs = readingSets.map((set) => set.readingSetTab);
-  return tabs.includes("rclTrack1") && tabs.includes("rclTrack2");
+function getSetHeading(subtitle: string): string {
+  return toSentenceCase(subtitle.replace(/^(.+?) \((.+)\)$/, "$1 · $2"));
 }
 
 // Play all / Read all cover every set shown
@@ -102,4 +92,4 @@ function combineReadingSets(readingSets: IReadingsList[]): { readQS: string, aud
   };
 }
 
-export { getDefaultSelectedTab, getTabOptions, getReadingsToDisplay, getReadingSetsToDisplay, getSetHeading, hasBothRclTracks, combineReadingSets }
+export { getDefaultSelectedTab, getTabOptions, getReadingsToDisplay, getReadingSetsToDisplay, getSetHeading, combineReadingSets }

@@ -6,7 +6,7 @@ import Nav from "../common/Nav";
 import Message from "../common/Message";
 import Date from "../common/Date";
 import ReadingsSection from "./ReadingsSection";
-import { getReadingSetsToDisplay, getSetHeading, hasBothRclTracks } from "../../helpers/readingsSectionHelpers";
+import { getReadingSetsToDisplay, getSetHeading } from "../../helpers/readingsSectionHelpers";
 
 // The arrows have no background now, so they shift out 15px to line up optically with the content
 const NavButtonWrapper = styled("div", {
@@ -56,9 +56,8 @@ const ReadingsPage = ({
   updateTheme,
 }: ReadingsPageProps) => {
   const readingSets = getReadingSetsToDisplay(todaysReadings.readingSets, theme);
-  const bothRclTracks = hasBothRclTracks(readingSets);
   // With one set, its title joins the lines under the date. With more, each set gets a heading above its readings.
-  const subtitle = readingSets.length === 1 ? getSetHeading(readingSets[0].readingSetSubtitle, bothRclTracks) : null;
+  const subtitle = readingSets.length === 1 ? getSetHeading(readingSets[0].readingSetSubtitle) : null;
 
   return (
     <>
@@ -105,7 +104,6 @@ const ReadingsPage = ({
 
       <ReadingsSection
         readingSets={readingSets}
-        hasBothRclTracks={bothRclTracks}
         audioTranslation={audioTranslation}
         readingTranslation={readingTranslation}
         setAudioTranslation={setAudioTranslation}
