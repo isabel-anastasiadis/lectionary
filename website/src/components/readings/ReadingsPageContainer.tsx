@@ -10,7 +10,6 @@ import {
 import { Theme } from "../../data/interfaces";
 import ReadingsPage from "./ReadingsPage";
 import { AUDIO_TRANSLATIONS, READING_TRANSLATIONS } from "../../data/urls";
-import Alert from "../../components/common/Alert"
 
 const availableDates = getAvailableDates();
 
@@ -64,8 +63,6 @@ const ReadingsPageContainer = ({
     setReadingTranslation(readingTranslation);
   }
 
-  const message = `It appears we've run out of generated readings! No data for ${dateKey}.`;
-
   return (
     todaysReadings ?
       <ReadingsPage
@@ -83,7 +80,7 @@ const ReadingsPageContainer = ({
         tomorrowOnClick={handleTomorrowClicked}
       />
       :
-      <Alert message={message}/>
+      null // App shows the "No readings yet" page for days without data
   );
 };
 

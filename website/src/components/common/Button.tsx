@@ -7,36 +7,43 @@ export const ButtonStyle = {
   primary: {
     backgroundColor: '$foreground',
     color: '$background',
-    '&:hover, &:focus': {
-      backgroundColor: '$foreground',
+    '&:hover, &:focus-visible': {
       backgroundImage: 'linear-gradient($toggleCheckedStage, $toggleCheckedStage)',
     },
     '&:active': {
-      backgroundColor: '$foreground',
       backgroundImage: 'linear-gradient($toggleCheckedSelect, $toggleCheckedSelect)',
     },
   },
   secondary: {
-    backgroundColor: '$toggleBase',
+    backgroundColor: '$tintRest',
     color: '$foreground',
-    '&:hover, &:focus': {
-      backgroundColor: '$toggleBase',
-      backgroundImage: 'linear-gradient($toggleStage, $toggleStage)',
+    '&:hover, &:focus-visible': {
+      backgroundColor: '$tintHover',
     },
     '&:active': {
-      backgroundColor: '$toggleBase',
-      backgroundImage: 'linear-gradient($toggleSelect, $toggleSelect)',
+      backgroundColor: '$tintActive',
+    },
+  },
+  // transparent at rest
+  clear: {
+    backgroundColor: 'transparent',
+    color: '$foreground',
+    '&:hover, &:focus-visible': {
+      backgroundColor: '$clearHover',
+    },
+    '&:active': {
+      backgroundColor: '$clearActive',
     },
   },
 };
-
-
 
 const StyledButton = styled('button', {
   border: 'none',
   cursor: 'pointer',
   outline: 'none',
   fontFamily: 'inherit',
+  fontWeight: '600',
+  transition: 'background-color 0.1s ease',
   variants: {
     shape: {
       rect: {
@@ -44,7 +51,7 @@ const StyledButton = styled('button', {
         fontSize: '14px',
         lineHeight: '20px',
         minHeight: '40px',
-        borderRadius: '10px',
+        borderRadius: '12px',
       },
       circ: {
         display: 'flex',
@@ -76,14 +83,18 @@ interface ButtonProps {
   iconRotate?: string
   iconColor?: string
   dataLabel?: string
+  className?: string
+  ariaLabel?: string
 }
   
-const Button = ({children, onClick, shape, buttonStyle, icon, iconRotate, iconColor, dataLabel}: ButtonProps) => {
+const Button = ({children, onClick, shape, buttonStyle, icon, iconRotate, iconColor, dataLabel, className, ariaLabel}: ButtonProps) => {
   return (
     <StyledButton 
       shape={shape} 
       style={buttonStyle} 
       onClick={onClick} 
+      className={className}
+      aria-label={ariaLabel}
       data-category="button"
       data-action="click"
       data-label={dataLabel}>

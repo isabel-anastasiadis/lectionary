@@ -1,4 +1,4 @@
-import { styled } from "@stitches/react";
+import { styled, subtextOpacity } from "../../stitches.config";
 import { IAvailableDates, IReadingsForDay, Theme } from "../../data/interfaces";
 import Button from "../common/Button";
 import Toggle from "../common/Toggle";
@@ -6,10 +6,24 @@ import Nav from "../common/Nav";
 import Message from "../common/Message";
 import Date from "../common/Date";
 import ReadingsSection from "./ReadingsSection";
+import { getReadingSetsToDisplay, getSetHeading } from "../../helpers/readingsSectionHelpers";
 
-const StyledSpan = styled('span', {
-  color: '$foreground',
-  paddingLeft: "5px"
+// The arrows have no background now, so they shift out 15px to line up optically with the content
+const NavButtonWrapper = styled("div", {
+  variants: {
+    side: {
+      left: { marginLeft: "-15px" },
+      right: { marginRight: "-15px" },
+    },
+  },
+});
+
+// Lines under the date: the calendar day and the reading set title
+const Subtext = styled("p", {
+  color: "$foreground",
+  opacity: subtextOpacity,
+  margin: "0",
+  lineHeight: "26px",
 });
 
 interface ReadingsPageProps {
@@ -41,18 +55,24 @@ const ReadingsPage = ({
   updateDate,
   updateTheme,
 }: ReadingsPageProps) => {
+  const readingSets = getReadingSetsToDisplay(todaysReadings.readingSets, theme);
+  // With one set, its title joins the lines under the date. With more, each set gets a heading above its readings.
+  const subtitle = readingSets.length === 1 ? getSetHeading(readingSets[0].readingSetSubtitle) : null;
 
   return (
     <>
       <Nav>
-        <Button
-          shape="circ"
-          buttonStyle="secondary"
-          icon={"arrow"}
-          iconRotate={"90"}
-          onClick={yesterdayOnClick}
-          dataLabel="yesterday"
-        />
+        <NavButtonWrapper side="left">
+          <Button
+            shape="circ"
+            buttonStyle="clear"
+            icon={"arrow"}
+            iconRotate={"90"}
+            onClick={yesterdayOnClick}
+            dataLabel="yesterday"
+            ariaLabel="Previous day"
+          />
+        </NavButtonWrapper>
         <Toggle
           options={[
             { value: Theme.MORNING, content: "Morning" },
@@ -61,13 +81,17 @@ const ReadingsPage = ({
           selected={theme}
           onChange={updateTheme}
         />
-        <Button
-          shape="circ"
-          icon={"arrow"}
-          iconRotate={"-90"}
-          onClick={tomorrowOnClick}
-          dataLabel="tomorrow"
-        />
+        <NavButtonWrapper side="right">
+          <Button
+            shape="circ"
+            buttonStyle="clear"
+            icon={"arrow"}
+            iconRotate={"-90"}
+            onClick={tomorrowOnClick}
+            dataLabel="tomorrow"
+            ariaLabel="Next day"
+          />
+        </NavButtonWrapper>
       </Nav>
       <Message time={theme === Theme.EVENING ? "Po" : "Ata"} />
       <Date
@@ -75,11 +99,11 @@ const ReadingsPage = ({
         currentDate={dateKey}
         setCurrentDate={updateDate}
       />
-      <StyledSpan>{todaysReadings.calendar}</StyledSpan>
+      <Subtext>{todaysReadings.calendar}</Subtext>
+      {subtitle ? <Subtext>{subtitle}</Subtext> : null}
 
       <ReadingsSection
-        theme={theme}
-        todaysReadings={todaysReadings}
+        readingSets={readingSets}
         audioTranslation={audioTranslation}
         readingTranslation={readingTranslation}
         setAudioTranslation={setAudioTranslation}
