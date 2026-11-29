@@ -76,11 +76,11 @@ export const READING_TRANSLATIONS: Array<{text: string, value: string}> = [
         value: "MSG"
     },
     {
-        text: "NIV - New Int'l Version",
+        text: "NIV - New International Version",
         value: "NIV"
     },
     {
-        text: "NIVUK - New Int'l Version Anglicised",
+        text: "NIVUK - New International Version Anglicised",
         value: "NIVUK"
     },
     {

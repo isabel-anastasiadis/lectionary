@@ -1,17 +1,24 @@
 import { toSnakeCase } from "../../helpers/stringHelpers";
-import { styled } from "../../stitches.config";
-import { Link, useLocation } from "react-router-dom";
+import { styled, fontFamily } from "../../stitches.config";
+import { Link } from "react-router-dom";
 
 const StyledNav = styled("nav", {
   color: "$foreground",
   height: "25px",
   fontSize: "14px",
-  fontFamily: "inter",
+  fontFamily,
   display: "flex",
   justifyContent: "space-between",
+  alignItems: "baseline",
   opacity: 0.6,
-  margin: "30px",
-  marginTop: 0
+  margin: "0 30px 30px",
+  // medium and up: sits under the panel, inset by the panel's corner radius
+  "@medium": {
+    width: "100%",
+    maxWidth: "500px",
+    margin: "20px 0 0",
+    padding: "0 24px",
+  },
 });
 
 const StyledNavLink = styled(Link, {
@@ -35,20 +42,12 @@ interface IFooterProps {
 }
 
 const Footer = ({links}: IFooterProps) => {
-  const location = useLocation().pathname;
 
   return (
     <StyledNav>
       New Zealand Anglican Lectionary
 
       {links.map((link, i) => {
-        const linkIsActive = location === link.to;
-
-        if (linkIsActive)
-        {
-          return <StyledNavLink key={link.label} to="/" data-category="navigation" data-action="click" data-label="footer_back" >{"Back"}</StyledNavLink>
-        }
-         
         return <StyledNavLink key={link.label} to={link.to} data-category="navigation" data-action="click" data-label={toSnakeCase("footer_" + link.to)}>{link.label}</StyledNavLink>
       })}
       

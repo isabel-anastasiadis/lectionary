@@ -5,8 +5,6 @@ import FlexibleSelect from "./FlexibleSelect";
 
 // we need the width of the FlexibleSelect to not be 100% because of flex
 const Wrapper = styled("div", {
-
-
 });
 
 interface DateProps {
@@ -28,8 +26,8 @@ const Date = ({ dates, currentDate, setCurrentDate }: DateProps) => {
         options={dateOptions} 
         newExternalValue={currentDate} 
         onChange={setCurrentDate} 
-        truncatedDisplayText={false}
-        dataContext="date"/>
+        dataContext="date"
+        ariaLabel="Date"/>
     </Wrapper>
   );
 };
