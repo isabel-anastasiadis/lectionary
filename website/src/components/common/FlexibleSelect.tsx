@@ -92,14 +92,29 @@ interface FlexibleSelectProps {
   dataContext: string
 };
 
+function getDisplayTextByValue(options: Array<{value: string, text: string}>, value: string, truncatedDisplayText: boolean): string {
+  // This function is used to get the text so we can calculate the width of the select every time the value changes.
+  return options.filter(option => option.value === value)
+                .map(option => {
+                  return truncatedDisplayText ? extractFirstWord(option.text) : option.text;
+                })[0];
+}
+
+function extractFirstWord(text: string): string {
+  // We want the first word to display, but the extra information to only show in the select options
+  // eg. "MSG - The Message by Kelly Ryan Dolan"  <-- only want to show "MSG" on the select when not open
+  // the first word of the text
+  return text.split(' ')[0]
+}
+
 const FlexibleSelect = ({ selectStyle, options, newExternalValue, onChange, truncatedDisplayText, dataContext }: FlexibleSelectProps) => {
-  const [currentText, setCurrentText] = useState(getDisplayTextByValue(options, newExternalValue));
+  const [currentText, setCurrentText] = useState(getDisplayTextByValue(options, newExternalValue, truncatedDisplayText));
   const [selectWidth, setSelectWidth] = useState();
   const ref: any = useRef(null);
 
   useEffect(() => {
-    setCurrentText(getDisplayTextByValue(options, newExternalValue));
-  }, [newExternalValue, options]);
+    setCurrentText(getDisplayTextByValue(options, newExternalValue, truncatedDisplayText));
+  }, [newExternalValue, options, truncatedDisplayText]);
 
   useEffect(() => {
     if (ref.current !== null) {
@@ -110,21 +125,6 @@ const FlexibleSelect = ({ selectStyle, options, newExternalValue, onChange, trun
   }, [currentText]);
 
   
-  function getDisplayTextByValue(options: Array<{value: string, text: string}>, value: string): string {
-    // This function is used to get the text so we can calculate the width of the select every time the value changes.
-    return options.filter(option => option.value === value)
-                  .map(option => {
-                    return truncatedDisplayText ? extractFirstWord(option.text) : option.text;
-                  })[0];
-  }
-
-  function extractFirstWord(text: string): string {
-    // We want the first word to display, but the extra information to only show in the select options
-    // eg. "MSG - The Message by Kelly Ryan Dolan"  <-- only want to show "MSG" on the select when not open
-    // the first word of the text
-    return text.split(' ')[0]
-  }
-
   return (
     <>
       <Wrapper>
@@ -134,7 +134,7 @@ const FlexibleSelect = ({ selectStyle, options, newExternalValue, onChange, trun
           value={newExternalValue}
           onChange={(e) => {
             onChange(e.target.value);
-            setCurrentText(getDisplayTextByValue(options, e.target.value));
+            setCurrentText(getDisplayTextByValue(options, e.target.value, truncatedDisplayText));
           }}
           data-category="dropdown"
           data-action="select"
