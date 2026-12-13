@@ -14,7 +14,7 @@ namespace ReadingsBuilder.Data.Result
         {
             _years = new List<LiturgicalYear>();
 
-            // See https://www.churchofengland.org/sites/default/files/2018-02/weekday-lectionary-table-2020-2045.pdf
+            // See https://www.churchofengland.org/sites/default/files/2026-10/weekday-lectionary-table-2020-2045-%281%29.pdf
 
             _years.Add(new LiturgicalYear()
             {
@@ -92,6 +92,19 @@ namespace ReadingsBuilder.Data.Result
                 EveningOldTestamentOrdinary = RotatingReadingType.OldTestament1,
                 EveningOldTestamentSeasonal = RotatingReadingType.OldTestament1,
                 EveningNewTestament = RotatingReadingType.NewTestament1
+            });
+
+            _years.Add(new LiturgicalYear()
+            {
+                RclYear = RclYear.C,
+                FirstDay = new DateOnly(2027, 11, 28),
+                LastDay = new DateOnly(2028, 11, 27), // TODO check
+                MorningOldTestamentOrdinary = RotatingReadingType.OldTestament1,
+                MorningOldTestamentSeasonal = RotatingReadingType.OldTestament1,
+                MorningNewTestament = RotatingReadingType.NewTestament1,
+                EveningOldTestamentOrdinary = RotatingReadingType.OldTestament2b,
+                EveningOldTestamentSeasonal = RotatingReadingType.OldTestament2a,
+                EveningNewTestament = RotatingReadingType.NewTestament2
             });
         }
 

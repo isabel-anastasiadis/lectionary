@@ -56,6 +56,16 @@ namespace ReadingsBuilder
             FirstSundayOfAdventTheFollowingYear = new DateOnly(2026, 11, 29),
         };
 
+        public static readonly Input FOR_2026_TO_2027 = new()
+        {
+            StartDate = new DateOnly(2026, 11, 29), // first sun of advent
+            EndDate = new DateOnly(2027, 11, 27),
+            FifthSundayAfterEpiphany = new DateOnly(2027, 2, 7),
+            AshWednesday = new DateOnly(2027, 2, 10),
+            PalmSunday = new DateOnly(2027, 3, 21),
+            FirstSundayOfAdventTheFollowingYear = new DateOnly(2027, 11, 28),
+        };
+
         public static readonly List<Input> All = new()
         {
             FOR_2021_TO_2022,
@@ -63,6 +73,7 @@ namespace ReadingsBuilder
             FOR_2023_TO_2024,
             FOR_2024_TO_2025,
             FOR_2025_TO_2026,
+            FOR_2026_TO_2027
         };
     }
 }

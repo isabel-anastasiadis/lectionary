@@ -50,7 +50,7 @@ namespace Tests.Pipeline
             var resultToRowsMapper = DependencyInjector.GetInstance<IResultToRowsMapper>();
             var csvWriter = DependencyInjector.GetInstance<ICsvWriter>();
 
-            var input = Inputs.FOR_2025_TO_2026;
+            var input = Inputs.FOR_2026_TO_2027;
 
             // act
             var result = classUnderTest.Run(input);
