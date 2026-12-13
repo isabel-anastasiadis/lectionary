@@ -463,6 +463,131 @@ namespace Tests.Pipeline.Steps.Utility
             Assert.AreEqual(expectedEveningOldTestament, day.EveningReadings.OptionOne.OldTestament.OptionOne.RawString);
             Assert.AreEqual(expectedEveningNewTestament, day.EveningReadings.OptionOne.NewTestament.OptionOne.RawString);
         }
+
+        private static Day SundayWithRclReadings(bool withTrack2)
+        {
+            var day = new Day() { Date = new DateOnly(2027, 7, 25), DayDescription = "17th Sunday in Ordinary Time" };
+            day.RclTrack1Readings.OptionOne.Psalms.OptionOne.RawString = "Psalm 145:10-19";
+            day.RclTrack1Readings.OptionOne.OldTestament.OptionOne.RawString = "2 Kings 4:42-44";
+            day.RclTrack1Readings.OptionOne.Gospel.OptionOne.RawString = "John 6:1-21";
+
+            if (withTrack2)
+            {
+                day.RclTrack2Readings.OptionOne.Psalms.OptionOne.RawString = "Psalm 14";
+                day.RclTrack2Readings.OptionOne.OldTestament.OptionOne.RawString = "2 Samuel 11:1-15";
+                day.RclTrack2Readings.OptionOne.Gospel.OptionOne.RawString = "John 6:1-21";
+            }
+
+            return day;
+        }
+
+        private static Rule FestivalWithRclReadings()
+        {
+            return new Rule()
+            {
+                FeastOrSeasonFlags = FeastOrSeasonType.Festival,
+                DayName = "St James the Apostle",
+                RclTrack1ShortNameOverride = "ANZPB",
+                RclTrack1Psalm = "126",
+                RclTrack1OldTestament = "Jeremiah 45:1-5",
+                RclTrack1NewTestament = "2 Corinthians 4:7-15",
+                RclTrack1Gospel = "Matthew 20:20-28",
+            };
+        }
+
+        [Test]
+        public void FestivalOnSundayWithTwoTracksGoesFirstAndSundayReadingsMoveDown()
+        {
+            // arrange
+            var day = SundayWithRclReadings(withTrack2: true);
+
+            // act
+            ClassUnderTest().ApplyRuleToDay(FestivalWithRclReadings(), day, new LiturgicalYear());
+
+            // assert
+            Assert.AreEqual("St James the Apostle", day.DayDescription);
+
+            Assert.AreEqual("ANZPB", day.RclTrack1ShortNameOverride);
+            Assert.AreEqual("Psalm 126; Jeremiah 45:1-5; 2 Corinthians 4:7-15; Matthew 20:20-28", day.RclTrack1Readings.OptionOne.ToString());
+
+            Assert.AreEqual("RCL (Related)", day.RclTrack2ShortNameOverride);
+            Assert.AreEqual("Revised Common Lectionary (Related)", day.RclTrack2FullNameOverride);
+            Assert.AreEqual("Psalm 145:10-19; 2 Kings 4:42-44; ; John 6:1-21", day.RclTrack2Readings.OptionOne.ToString());
+
+            Assert.AreEqual("RCL (Continuous)", day.RclTrack3ShortNameOverride);
+            Assert.AreEqual("Revised Common Lectionary (Continuous)", day.RclTrack3FullNameOverride);
+            Assert.AreEqual("Psalm 14; 2 Samuel 11:1-15; ; John 6:1-21", day.RclTrack3Readings.OptionOne.ToString());
+        }
+
+        [Test]
+        public void FestivalOnSundayWithOneTrackGoesFirstAndSundayReadingsMoveToTrack2()
+        {
+            // arrange
+            var day = SundayWithRclReadings(withTrack2: false);
+
+            // act
+            ClassUnderTest().ApplyRuleToDay(FestivalWithRclReadings(), day, new LiturgicalYear());
+
+            // assert
+            Assert.AreEqual("Psalm 126; Jeremiah 45:1-5; 2 Corinthians 4:7-15; Matthew 20:20-28", day.RclTrack1Readings.OptionOne.ToString());
+
+            Assert.AreEqual("RCL", day.RclTrack2ShortNameOverride);
+            Assert.AreEqual("Psalm 145:10-19; 2 Kings 4:42-44; ; John 6:1-21", day.RclTrack2Readings.OptionOne.ToString());
+
+            Assert.IsTrue(day.RclTrack3Readings.OptionOne.IsEmpty());
+            Assert.IsNull(day.RclTrack3ShortNameOverride);
+        }
+
+        [Test]
+        public void FestivalWithoutRclReadingsLeavesSundayReadingsAlone()
+        {
+            // arrange
+            var day = SundayWithRclReadings(withTrack2: true);
+            var rule = new Rule() { FeastOrSeasonFlags = FeastOrSeasonType.Festival, DayName = "All Souls' Day" };
+
+            // act
+            ClassUnderTest().ApplyRuleToDay(rule, day, new LiturgicalYear());
+
+            // assert
+            Assert.AreEqual("Psalm 145:10-19; 2 Kings 4:42-44; ; John 6:1-21", day.RclTrack1Readings.OptionOne.ToString());
+            Assert.AreEqual("Psalm 14; 2 Samuel 11:1-15; ; John 6:1-21", day.RclTrack2Readings.OptionOne.ToString());
+            Assert.IsNull(day.RclTrack1ShortNameOverride);
+            Assert.IsTrue(day.RclTrack3Readings.OptionOne.IsEmpty());
+        }
+
+        [Test]
+        public void FestivalOnWeekdayWithoutRclReadingsJustUsesTrack1()
+        {
+            // arrange
+            var day = new Day() { Date = new DateOnly(2027, 8, 24) };
+
+            // act
+            ClassUnderTest().ApplyRuleToDay(FestivalWithRclReadings(), day, new LiturgicalYear());
+
+            // assert
+            Assert.AreEqual("ANZPB", day.RclTrack1ShortNameOverride);
+            Assert.AreEqual("Psalm 126; Jeremiah 45:1-5; 2 Corinthians 4:7-15; Matthew 20:20-28", day.RclTrack1Readings.OptionOne.ToString());
+            Assert.IsTrue(day.RclTrack2Readings.OptionOne.IsEmpty());
+            Assert.IsNull(day.RclTrack2ShortNameOverride);
+        }
+
+        [Test]
+        public void PrincipalFeastOnSundayStillReplacesSundayReadings()
+        {
+            // arrange
+            var day = SundayWithRclReadings(withTrack2: true);
+            var rule = FestivalWithRclReadings();
+            rule.FeastOrSeasonFlags = FeastOrSeasonType.PrincipalFeast | FeastOrSeasonType.PrincipalHolyDay;
+            rule.RclTrack1ShortNameOverride = null;
+
+            // act
+            ClassUnderTest().ApplyRuleToDay(rule, day, new LiturgicalYear());
+
+            // assert
+            Assert.AreEqual("Psalm 126; Jeremiah 45:1-5; 2 Corinthians 4:7-15; Matthew 20:20-28", day.RclTrack1Readings.OptionOne.ToString());
+            Assert.IsTrue(day.RclTrack2Readings.OptionOne.IsEmpty());
+            Assert.IsTrue(day.RclTrack3Readings.OptionOne.IsEmpty());
+        }
     }
 }
 

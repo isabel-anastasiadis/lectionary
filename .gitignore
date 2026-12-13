@@ -8,3 +8,6 @@
 
 .vs/*
 
+
+# Published NZ lectionary PDFs used for validation (see VALIDATION.md)
+/ReadingsBuilder/ReadingsBuilder/Data/PDFs/

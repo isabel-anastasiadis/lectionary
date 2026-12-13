@@ -45,11 +45,81 @@ namespace ReadingsBuilder.Pipeline.Steps.Utility
 
             ApplySetReadings(rule, day, applyToMorning, applyToEvening);
 
+            if (ShouldOfferFestivalAlongsideExistingRclReadings(rule, day))
+            {
+                MoveRclTracksDownOneSlot(day);
+            }
+
             ApplyRclTrack1(rule, day);
 
             ApplyRclTrack2(rule, day);
 
             ApplyRclTrack3(rule, day);
+        }
+
+        /// <summary>
+        /// A festival (eg. St James, 25 July) can fall on a Sunday, which already has its own RCL readings.
+        /// The NZ lectionary offers either set, so rather than mixing them we put the festival's readings first (Track 1)
+        /// and move the Sunday's readings down a slot as the alternative.
+        ///
+        /// Only applies when the festival has RCL readings of its own; otherwise the Sunday's readings are left alone.
+        /// Principal feasts aren't included: they replace the Sunday entirely (see ApplyRclTrack2).
+        /// </summary>
+        public bool ShouldOfferFestivalAlongsideExistingRclReadings(Rule rule, Day day)
+        {
+            var isFestival = rule.FeastOrSeasonFlags.HasFlag(FeastOrSeasonType.Festival);
+            var isPrincipalFeastOrHolyDay = rule.FeastOrSeasonFlags.HasFlag(FeastOrSeasonType.PrincipalFeast)
+                || rule.FeastOrSeasonFlags.HasFlag(FeastOrSeasonType.PrincipalHolyDay);
+
+            if (!isFestival || isPrincipalFeastOrHolyDay)
+            {
+                return false;
+            }
+
+            var ruleHasRclTrack1Readings = rule.RclTrack1Psalm != null
+                || rule.RclTrack1Canticle != null
+                || rule.RclTrack1OldTestament != null
+                || rule.RclTrack1NewTestament != null
+                || rule.RclTrack1Gospel != null;
+
+            var dayHasRclTrack1Readings = !day.RclTrack1Readings.OptionOne.IsEmpty();
+
+            return ruleHasRclTrack1Readings && dayHasRclTrack1Readings;
+        }
+
+        /// <summary>
+        /// Moves Track 2 to Track 3 and Track 1 to Track 2, leaving Track 1 empty.
+        /// Moved tracks get explicit names, so they aren't mislabelled by their new position.
+        /// </summary>
+        public void MoveRclTracksDownOneSlot(Day day)
+        {
+            if (!day.RclTrack3Readings.OptionOne.IsEmpty())
+            {
+                throw new InvalidOperationException($"Can't add festival readings on {day.Date}: all three RCL tracks are already in use.");
+            }
+
+            var hasTrack2 = !day.RclTrack2Readings.OptionOne.IsEmpty();
+
+            // Track 2 -> Track 3
+            if (hasTrack2)
+            {
+                day.RclTrack3ShortNameOverride = day.RclTrack2ShortNameOverride ?? "RCL (Continuous)";
+                day.RclTrack3FullNameOverride = day.RclTrack2FullNameOverride ?? "Revised Common Lectionary (Continuous)";
+                day.RclTrack3Note = day.RclTrack2Note;
+                day.RclTrack3Readings.OptionOne = day.RclTrack2Readings.OptionOne;
+            }
+
+            // Track 1 -> Track 2
+            day.RclTrack2ShortNameOverride = day.RclTrack1ShortNameOverride ?? (hasTrack2 ? "RCL (Related)" : "RCL");
+            day.RclTrack2FullNameOverride = day.RclTrack1FullNameOverride ?? (hasTrack2 ? "Revised Common Lectionary (Related)" : "Revised Common Lectionary");
+            day.RclTrack2Note = day.RclTrack1Note;
+            day.RclTrack2Readings.OptionOne = day.RclTrack1Readings.OptionOne;
+
+            // Empty Track 1, ready for the festival
+            day.RclTrack1ShortNameOverride = null;
+            day.RclTrack1FullNameOverride = null;
+            day.RclTrack1Note = null;
+            day.RclTrack1Readings.OptionOne = new RclReadings();
         }
 
         private bool CanApplyTo(Rule rule, Day day, string timeOfDay)

@@ -32,7 +32,7 @@ foreach (var previousYearsInput in Inputs.All)
 }
 
 
-var result = pipeline.Run(Inputs.FOR_2025_TO_2026);
+var result = pipeline.Run(Inputs.FOR_2026_TO_2027);
 
 
 resultWriter.WriteResult(result, "Result.csv", overwrite: true, logToConsole: true);
