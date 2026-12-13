@@ -17,8 +17,8 @@ These are the clashes that have caught us before. Each year, work out which actu
 
 | Rule | What to check |
 | --- | --- |
-| Feast on a Sunday (Christmas season, e.g. St John, Holy Innocents) | Day name, RCL and daily prayers should all agree (or both options should be offered) |
-| Feast on a Sunday in Epiphany / Ordinary Time (e.g. Conversion of St Paul, St James, St Mary, St Luke) | As above. Last year these came out as a mix of the Sunday and the feast |
+| Feast on a Sunday (Christmas season, e.g. St John, Holy Innocents) | Feast readings in Track 1 (ANZPB), the Sunday's readings moved to Track 2 (labelled "RCL"). Day name and MP/EP are the feast's |
+| Feast on a Sunday in Epiphany / Ordinary Time (e.g. Conversion of St Paul, St James, St Mary, St Luke) | Feast readings in Track 1 (ANZPB), the Sunday's Related/Continuous readings in Tracks 2 and 3. Fixed 13 Dec 2026 |
 | Feast in Holy Week / Easter Week (e.g. Annunciation, St Mark) | Transferred to the right day; eve name follows it |
 | Feast on a Sunday of Easter (e.g. St Mark) | Sunday wins; feast transferred to the Monday |
 | St Matthias | NZ keeps it on 24 Feb or 14 May. Check which one we used |
@@ -47,7 +47,7 @@ Small text differences (verse ranges like `Ps 80:1-7,17-19` vs `80:1-8,18-20`, o
 | 24 December 2026 | Christmas Eve | | TRUE | |
 | 25 December 2026 | Christmas Day | Propers I/II/III | TRUE | Fixed: Proper I now has Isaiah 9:2-7. Propers II and III were already correct |
 | 26 December 2026 | St Stephen | Saturday | TRUE | |
-| 27 December 2026 | St John, Apostle & Evangelist | **Falls on 1st Sunday of Christmas** | FALSE | Same clash bug as last year. Day name and MP/EP are St John's, but the RCL is the Sunday's, and with the wrong gospel (Luke 2:15-21; PDF has Luke 2:22-40). PDF offers St John (Exod 33:17-23; Ps 97; 1 John 1:1-5; John 21:20-25) **or** the full 1st Sunday of Christmas |
+| 27 December 2026 | St John, Apostle & Evangelist | **Falls on 1st Sunday of Christmas** | TRUE | Fixed: Track 1 is St John (ANZPB: Exod 33:17-23; Ps 97; 1 John 1:1-5; John 21:20-25), Track 2 the 1st Sunday of Christmas ("RCL"). The Sunday gospel is Luke 2:15-21 (CW); PDF has Luke 2:22-40, part of the CW vs RCL decision |
 | 28 December 2026 | The Holy Innocents | | TRUE | |
 | 31 December 2026 | Eve of the Naming of Jesus | | TRUE | |
 | 1 January 2027 | The Naming of Jesus | | TRUE | PDF also lists New Year's Day readings (we don't) |
@@ -101,11 +101,11 @@ Small text differences (verse ranges like `Ps 80:1-7,17-19` vs `80:1-8,18-20`, o
 | 2 July 2027 | Eve of St Thomas | | TRUE | Fixed: eve name was "Eve of the Annunciation" |
 | 3 July 2027 | St Thomas | Saturday | TRUE | Day name now "St Thomas the Apostle" (was "Thomas the Apostle") |
 | 22 July 2027 | St Mary Magdalene | | TRUE | |
-| 25 July 2027 | St James the Apostle | **Falls on 17th Sunday in Ordinary Time** | FALSE | Clash bug. Name and MP/EP are the feast's; RCL is the 17th Sunday's. PDF offers "St James and St John" (Jer 45:1-5; Ps 126; 2 Cor 4:7-15; Matt 20:20-28) **or** the 17th Sunday |
+| 25 July 2027 | St James the Apostle | **Falls on 17th Sunday in Ordinary Time** | TRUE | Fixed: Track 1 is St James (ANZPB), Tracks 2/3 the 17th Sunday's Related/Continuous. PDF calls the day "St James and St John, Apostles" |
 | 1 August 2027 | 18th Sunday in Ordinary Time | | TRUE | |
 | 6 August 2027 | Transfiguration | Friday | TRUE | |
 | 8 August 2027 | 19th Sunday in Ordinary Time | | TRUE | Fixed: duplicated `41-51` in the gospel |
-| 15 August 2027 | St Mary the Virgin | **Falls on 20th Sunday in Ordinary Time** | FALSE | Clash bug, as above. PDF offers St Mary (Isa 7:10-15; Ps 132; Gal 4:4-7; Luke 1:46-55) **or** the 20th Sunday |
+| 15 August 2027 | St Mary the Virgin | **Falls on 20th Sunday in Ordinary Time** | TRUE | Fixed: Track 1 is St Mary (ANZPB), Tracks 2/3 the 20th Sunday's Related/Continuous. PDF calls the day "St Mary, the Mother of Jesus" |
 | 22 August–24 October 2027 | Sundays in Ordinary Time | | TRUE | Both tracks match |
 | 24 August 2027 | St Bartholomew | | TRUE | |
 | 1 September 2027 | The Builders of the Anglican Church | Wednesday | TRUE | Added (NZ-only festival). MP/EP fall back to the weekday readings, as in the PDF. No eve name on 31 Aug (deliberate). **Outstanding:** the Sirach alternative isn't output; only Proverbs shows (code doesn't output RCL Apocrypha columns) |
@@ -125,10 +125,10 @@ Small text differences (verse ranges like `Ps 80:1-7,17-19` vs `80:1-8,18-20`, o
 
 ### Summary of issues found
 
-Rule bugs (outstanding):
-1. **Feast on a Sunday is inconsistent** (27 Dec, 25 Jul, 15 Aug). The day name and MP/EP are the feast's, but the RCL is the Sunday's. Same bug as last year. The likely place to fix it is `RuleApplier` / `ByDayOfMonthRuleSetApplier`. Festival rules overwrite the name and MP/EP, but they only overwrite the RCL tracks they have data for.
-2. Empty `; ;` slots in the Palm Sunday Palms track and the Easter Vigil track. Probably from how the code joins empty cells.
-3. RCL Apocrypha columns aren't output (e.g. the Builders' Sirach alternative).
+Rule bugs:
+1. ~~**Feast on a Sunday is inconsistent**~~ **Fixed 13 Dec 2026.** When a festival with its own RCL readings lands on a day that already has RCL readings, `RuleApplier` moves the existing tracks down a slot (with explicit "RCL (Related)" / "RCL (Continuous)" / "RCL" labels) and puts the festival in Track 1. Festivals without readings leave the Sunday alone; principal feasts still replace it. This also fixes last year's 28 Dec 2025, 25 Jan 2026 and 18 Oct 2026 clashes.
+2. **Outstanding:** empty `; ;` slots in the Palm Sunday Palms track and the Easter Vigil track. Probably from how the code joins empty cells.
+3. **Outstanding:** RCL Apocrypha and "-alt" columns aren't output (e.g. the Builders' and St Luke's Sirach alternatives).
 
 Data bugs: **all fixed** in the Google Sheet and confirmed in the regenerated Result.csv (13 Dec 2026):
 - Christmas Proper I Isaiah 9:2-7; 6 Jun Continuous track (1 Samuel 8, also its `8.4`/`(2-15)` typos); 7 Nov Continuous track (Ruth 3); 1 Nov Revelation 21:1-6a; 8 Aug duplicated `41-51`; Christ the King Continuous tracks for A/B/C (B corrected from `23:1-17` to `23:1-7`); Eve of St Thomas; Palm Sunday Philippians 2:5-11.
@@ -142,6 +142,7 @@ To decide:
 Decided:
 - **"Nth Sunday before Advent" labels are intentional.** The PDF says "31st/32nd/33rd Sunday in Ordinary Time", but our naming helps people see Advent coming. Don't flag it.
 - **Feasts are shown on their actual date** (see the top of this file).
+- **Festival Eucharist readings come from the NZ PDF** (ANZPB/HKMOA, added for every festival on 13 Dec 2026 from the 2027 PDF). The RCL doesn't cover saints' days, so the Church of England's readings differ. We use the NZ ones, so festival readings should match the PDF (allowing for PDF typos).
 - **No eve names for the NZ-only festivals** unless they have their own eve readings (22 Oct "Eve of St James" kept as is).
 
 ## 2025–26 key dates (results)
